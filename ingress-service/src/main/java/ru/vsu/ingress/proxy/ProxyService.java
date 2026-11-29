@@ -40,28 +40,32 @@ public class ProxyService {
             return Mono.just("404 Not Found: No route configured");
         }
 
+        // ОДИН РАЗ бросаем кубик
         boolean isMirrored = ThreadLocalRandom.current().nextDouble() <= 0.1; 
-        try {
-            repository.save(new RequestLog(path, body, isMirrored));
-        } catch (Exception e) {
-            log.error("Failed to save log to DB", e);
-        }
-
+        RequestLog requestLog = new RequestLog(path, body, isMirrored);
+        
         log.info("Routing {} to {}", path, backendUrl);
 
-        if (isMirrored) {
-            mirroringService.mirrorRequest(body);
-        }
-
         return WebClient.create(backendUrl).post()
-                .uri("/api/echo")
+                .uri("/api/predict")
                 .contentType(MediaType.TEXT_PLAIN)
                 .bodyValue(body == null ? "" : body)
                 .retrieve()
                 .bodyToMono(String.class)
+                .flatMap(prodResponse -> {
+                    // Сохраняем ответ прода
+                    requestLog.setProdResponse(prodResponse);
+                    repository.save(requestLog);
+
+                    // Если кубик сказал "да" - отправляем в зеркало
+                    if (isMirrored) {
+                        mirroringService.mirrorRequest(body, requestLog);
+                    }
+
+                    return Mono.just(prodResponse);
+                })
                 .onErrorResume(e -> {
                     log.error("Error forwarding request to {}: {}", backendUrl, e.getMessage());
-                    // Вызываем Fallback
                     return WebClient.create("http://localhost:8080")
                             .get()
                             .uri("/fallback")

@@ -1,12 +1,12 @@
 routes:
   - id: "api-beta-route"
     path:
-      prefix: "/api"
+      prefix: "/api/predict"
     headers:
       X-User-Beta: "true"
-    backend: "http://localhost:9999"
+    backend: "http://localhost:8081"
 
   - id: "api-route"
     path:
-      prefix: "/api"
+      prefix: "/api/predict"
     backend: "http://localhost:8081"

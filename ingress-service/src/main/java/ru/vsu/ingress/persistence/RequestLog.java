@@ -15,6 +15,11 @@ public class RequestLog {
     private LocalDateTime timestamp;
     private boolean mirrored;
 
+    @Column(columnDefinition = "TEXT")
+    private String prodResponse; // Ответ от основного бэкенда
+
+    private Boolean isMatch; // Совпали ли ответы (null, если не зеркалировали)
+
     public RequestLog() {}
 
     public RequestLog(String path, String body, boolean mirrored) {
@@ -24,10 +29,14 @@ public class RequestLog {
         this.mirrored = mirrored;
     }
 
-    // Геттеры и сеттеры (можно сгенерировать Alt+Insert в IDEA)
+    // Геттеры и сеттеры
     public Long getId() { return id; }
     public String getPath() { return path; }
     public String getBody() { return body; }
     public LocalDateTime getTimestamp() { return timestamp; }
     public boolean isMirrored() { return mirrored; }
+    public String getProdResponse() { return prodResponse; }
+    public void setProdResponse(String prodResponse) { this.prodResponse = prodResponse; }
+    public Boolean getIsMatch() { return isMatch; }
+    public void setIsMatch(Boolean isMatch) { this.isMatch = isMatch; }
 }
