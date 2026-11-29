@@ -2,6 +2,7 @@ package ru.vsu.ingress.proxy;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -30,12 +31,12 @@ public class ProxyService {
         this.routeService = routeService;
     }
 
-    public Mono<String> forwardRequest(String body, String path) {
+    public Mono<String> forwardRequest(String body, String path, HttpHeaders headers) {
         metrics.totalRequests.increment();
         
-        String backendUrl = routeService.resolveBackend(path);
+        String backendUrl = routeService.resolveBackend(path, headers);
         if (backendUrl == null) {
-            log.warn("No route found for path: {}", path);
+            log.warn("No route found for path: {} and headers: {}", path, headers);
             return Mono.just("404 Not Found: No route configured");
         }
 
@@ -59,13 +60,14 @@ public class ProxyService {
                 .retrieve()
                 .bodyToMono(String.class)
                 .onErrorResume(e -> {
-                    log.error("Error forwarding request", e);
-                    // Если бэкенд упал, идем в наш FallbackController
+                    log.error("Error forwarding request to {}: {}", backendUrl, e.getMessage());
+                    // Вызываем Fallback
                     return WebClient.create("http://localhost:8080")
                             .get()
                             .uri("/fallback")
                             .retrieve()
-                            .bodyToMono(String.class);
+                            .bodyToMono(String.class)
+                            .onErrorResume(fallbackError -> Mono.just("{\"status\": \"Fallback Error\"}"));
                 });
     }
 }

@@ -1,10 +1,12 @@
 routes:
+  - id: "api-beta-route"
+    path:
+      prefix: "/api"
+    headers:
+      X-User-Beta: "true"
+    backend: "http://localhost:9999"
+
   - id: "api-route"
     path:
       prefix: "/api"
-    backend: "http://localhost:8081"
-
-  - id: "mirror-route"
-    path:
-      exact: "/mirror"
     backend: "http://localhost:8081"

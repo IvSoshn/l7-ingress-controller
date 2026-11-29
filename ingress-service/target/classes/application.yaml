@@ -27,4 +27,4 @@ management:
       exposure:
         include: health,info,prometheus,metrics
 mirror:
-  ratio: 1.0 # Зеркалируем только 10% запросов
+  ratio: 0.1 # Зеркалируем только 10% запросов

@@ -1,5 +1,6 @@
 package ru.vsu.ingress.proxy;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
@@ -15,8 +16,8 @@ public class ProxyController {
 
     @RequestMapping(value = "/api/**", method = {RequestMethod.GET, RequestMethod.POST})
     public Mono<String> proxy(@RequestBody(required = false) String body, ServerHttpRequest request) {
-        // Получаем путь из ServerHttpRequest (это WebFlux-стиль)
         String path = request.getURI().getPath();
-        return proxyService.forwardRequest(body, path);
+        HttpHeaders headers = request.getHeaders(); // Получаем заголовки
+        return proxyService.forwardRequest(body, path, headers);
     }
 }
