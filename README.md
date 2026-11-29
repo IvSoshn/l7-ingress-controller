@@ -28,6 +28,7 @@
 В корне проекта выполните:
 ```bash
 docker-compose up -d
+```
 
 *(PostgreSQL будет доступен на порту 5433, чтобы не конфликтовать с локальным Postgres на компьютере)*
 
@@ -38,21 +39,23 @@ docker-compose up -d
 Отправьте POST-запрос через `curl.exe` (для Windows):
 ```powershell
 curl.exe -X POST http://localhost:8080/api/test -H "Content-Type: text/plain" -d "Order created: ID=12345"
+```
 Ожидаемый ответ: Prod response. Body was: Order created: ID=12345
 (В логах StubApplication будет видно, что запрос также был асинхронно зеркалирован в тестовую среду — появится строка MIRROR received).
 
-### 📊 Мониторинг и Нагрузочные тесты
+#### 📊 Мониторинг и Нагрузочные тесты
 - Метрики Prometheus: http://localhost:8080/actuator/prometheus (ingress_requests_total и ingress_mirror_total)
 - Нагрузочные тесты: В папке loadtest/ находится скрипт для Locust. Запуск:
 ```bash
 cd loadtest
 locust -f locustfile.py --host=http://localhost:8080
+```
 
-### 📂 Конфигурация
+#### 📂 Конфигурация
 - Настройки зеркалирования (процент трафика) находятся в ingress-service/src/main/resources/application.yml (параметр mirror.ratio).
 - Правила маршрутизации находятся в ingress-service/src/main/resources/routes.yaml.
 
-### 🛠️ Стек технологий
+#### 🛠️ Стек технологий
 - Java 21/27 (Virtual Threads)
 - Spring Boot 3.4.1 (WebFlux, Data JPA, Actuator)
 - PostgreSQL 16
