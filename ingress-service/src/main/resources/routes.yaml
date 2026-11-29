@@ -1,0 +1,10 @@
+routes:
+  - id: "api-route"
+    path:
+      prefix: "/api"
+    backend: "http://localhost:8081"
+
+  - id: "mirror-route"
+    path:
+      exact: "/mirror"
+    backend: "http://localhost:8081"
