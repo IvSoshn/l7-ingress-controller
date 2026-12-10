@@ -1,7 +1,8 @@
 # Demo script (3–5 minutes)
 
-A screen recording can follow this timeline. All commands assume the stack is already up:
-`docker compose up -d --build`.
+The rendered video is [../dist/Safe-Deploy-Gateway-Demo.mp4](../dist/Safe-Deploy-Gateway-Demo.mp4)
+(4:28). A screen recording can follow this timeline. All commands assume the stack is already
+up: `docker compose up -d --build`.
 
 ## 0:00–0:30 — Problem and architecture
 

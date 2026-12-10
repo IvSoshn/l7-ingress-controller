@@ -37,6 +37,10 @@ loadtest/*.html
 # Generated report HTML (the PDF is kept)
 dist/*.html
 
+# Demo-video build artifacts (the final MP4 is kept)
+demo_assets/
+dist/demo/
+
 # Logs
 *.log
 logs/

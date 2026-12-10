@@ -459,6 +459,8 @@ Bounded queue и отдельный pool не устраняют эту цену
 - Один инстанс; нет распределённого rate limiting/circuit breaker.
 - Persistence best-effort: при переполнении очереди лог теряется (метрика есть).
 - Нет PII-маскирования и retention policy.
+- В demo-compose Grafana открыта анонимному Viewer только для записи демо; в production это
+  нужно отключить.
 - Circuit breaker и rate limiter — собственные минимальные реализации, не Resilience4j.
 - Сравнение ответов не учитывает числовую толерантность для float; для ML-метрик нужно
   добавить `epsilon`/JSON-path правила.
@@ -487,7 +489,8 @@ python loadtest/analyze.py loadtest/results/baseline-200.json loadtest/results/m
 ```
 
 Артефакты: `loadtest/results/*.json`, `loadtest/results/comparison.png`,
-`loadtest/results/resources.png`, `images/architecture.png`.
+`loadtest/results/resources.png`, `images/architecture.png`, демо-видео
+`dist/Safe-Deploy-Gateway-Demo.mp4` (4:28).
 
 ---
 
