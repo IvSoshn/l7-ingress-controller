@@ -95,8 +95,10 @@ curl -i http://localhost:8080/api/limited
 - [REPORT.md](REPORT.md) — технический отчёт (13 страниц в PDF);
 - [dist/Safe-Deploy-Gateway-Technical-Report.pdf](dist/Safe-Deploy-Gateway-Technical-Report.pdf);
 - [presentation/Safe-Deploy-Gateway.pptx](presentation/Safe-Deploy-Gateway.pptx) — обновлённая презентация;
-- [dist/Safe-Deploy-Gateway-Demo.mp4](dist/Safe-Deploy-Gateway-Demo.mp4) — демо-видео, 4:28;
+- [dist/Safe-Deploy-Gateway-Demo.mp4](dist/Safe-Deploy-Gateway-Demo.mp4) — демо-видео, 4:12;
 - [docs/DEMO.md](docs/DEMO.md) — сценарий демо-видео на 3–5 минут;
+- [docs/VOICEOVER.md](docs/VOICEOVER.md) — текст для записи живого голоса;
+- [dist/voice-samples](dist/voice-samples) — сравнение gTTS / Piper / Windows SAPI;
 - [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — матрица соответствия условиям кейса.
 
 ## Конфигурация маршрутов

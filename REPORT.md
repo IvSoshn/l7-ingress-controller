@@ -490,7 +490,7 @@ python loadtest/analyze.py loadtest/results/baseline-200.json loadtest/results/m
 
 Артефакты: `loadtest/results/*.json`, `loadtest/results/comparison.png`,
 `loadtest/results/resources.png`, `images/architecture.png`, демо-видео
-`dist/Safe-Deploy-Gateway-Demo.mp4` (4:28).
+`dist/Safe-Deploy-Gateway-Demo.mp4` (4:12).
 
 ---
 

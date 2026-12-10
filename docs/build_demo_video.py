@@ -11,10 +11,10 @@ Run after `docker compose up -d` and `python docs/capture_demo_assets.py`.
 from __future__ import annotations
 
 import json
-import math
-import shutil
+import os
 import subprocess
-import textwrap
+import sys
+import time
 import wave
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -546,7 +546,47 @@ RENDERERS = {
 }
 
 
+TTS_ENGINE = os.getenv("DEMO_TTS", "gtts").lower()
+
+
 def synthesize(text: str, out: Path) -> None:
+    text_file = out.with_suffix(".txt")
+    text_file.write_text(text, encoding="utf-8-sig")
+
+    if TTS_ENGINE == "human":
+        if not out.exists():
+            raise SystemExit(
+                f"Human voiceover file missing: {out}\n"
+                "Record each scene from docs/VOICEOVER.md into dist/demo/audio/scene_XX.wav"
+            )
+        return
+
+    if TTS_ENGINE == "gtts":
+        from gtts import gTTS
+
+        mp3 = out.with_suffix(".mp3")
+        gTTS(text=text, lang="ru", slow=False).save(str(mp3))
+        subprocess.run([
+            ffmpeg(), "-y", "-i", str(mp3), "-af", "atempo=0.94",
+            "-ar", "22050", "-ac", "1", str(out)
+        ], check=True, capture_output=True)
+        return
+
+    if TTS_ENGINE == "piper":
+        model = Path(os.getenv(
+            "PIPER_MODEL",
+            str(AUDIO / "ru_RU-irina-medium.onnx"),
+        ))
+        if not model.exists():
+            raise SystemExit(f"Piper model not found: {model}")
+        subprocess.run([
+            sys.executable, "-m", "piper", "-m", str(model),
+            "-c", str(model) + ".json", "-i", str(text_file), "-f", str(out),
+            "--length-scale", os.getenv("PIPER_LENGTH_SCALE", "1.05"),
+        ], check=True, capture_output=True, timeout=180)
+        return
+
+    # Windows SAPI fallback: reliable but more robotic.
     script = AUDIO / "synth.ps1"
     if not script.exists():
         script.write_text(
@@ -562,8 +602,6 @@ def synthesize(text: str, out: Path) -> None:
             "$s.Dispose()\n",
             encoding="utf-8-sig",
         )
-    text_file = out.with_suffix(".txt")
-    text_file.write_text(text, encoding="utf-8-sig")
     subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script),
                     "-TextFile", str(text_file), "-OutFile", str(out)], check=True, timeout=180)
 
@@ -589,7 +627,7 @@ def build() -> None:
         synthesize(scene.narration, audio_path)
         duration = wav_duration(audio_path) + 0.9
         durations.append(duration)
-        print(f"{index:02d} {scene.key:16s} {duration:5.2f}s  {frame_path.name}")
+        print(f"{index:02d} {scene.key:16s} {duration:5.2f}s  {frame_path.name}  [{TTS_ENGINE}]")
 
     print(f"total narration: {sum(durations):.1f}s")
     executable = ffmpeg()
@@ -617,11 +655,20 @@ def build() -> None:
 
     concat = VIDEO / "concat.txt"
     concat.write_text("\n".join(f"file '{clip.as_posix()}'" for clip in clips), encoding="utf-8")
-    final = ROOT / "dist" / "Safe-Deploy-Gateway-Demo.mp4"
+    final = ROOT / "dist" / f"Safe-Deploy-Gateway-Demo-{TTS_ENGINE}.mp4"
     subprocess.run([
         executable, "-y", "-f", "concat", "-safe", "0", "-i", str(concat),
         "-c", "copy", "-movflags", "+faststart", str(final),
     ], check=True, capture_output=True)
+
+    normalized = final.with_name(final.stem + "-normalized.mp4")
+    subprocess.run([
+        executable, "-y", "-i", str(final), "-c:v", "copy",
+        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+        "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+        "-movflags", "+faststart", str(normalized),
+    ], check=True, capture_output=True)
+    normalized.replace(final)
     print(f"video: {final} ({final.stat().st_size / 1024 / 1024:.1f} MiB)")
 
 
