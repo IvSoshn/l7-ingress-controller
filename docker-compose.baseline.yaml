@@ -1,0 +1,7 @@
+# Baseline override: the same stack with shadowing disabled.
+# Usage: docker compose -f docker-compose.yaml -f docker-compose.baseline.yaml up -d ingress
+services:
+  ingress:
+    environment:
+      MIRROR_ENABLED: "false"
+      MIRROR_RATIO: "0"

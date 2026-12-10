@@ -1,0 +1,92 @@
+defaults:
+  backendTimeoutMs: ${BACKEND_TIMEOUT_MS:2000}
+  mirror:
+    enabled: ${MIRROR_ENABLED:true}
+    ratio: ${MIRROR_RATIO:0.1}
+    url: ${MIRROR_URL:http://localhost:8081}
+    path: /mirror/predict
+    timeoutMs: ${MIRROR_TIMEOUT_MS:1000}
+  rateLimit:
+    rps: 0
+    burst: 0
+
+routes:
+  # Canary route: same prefix, but a header selects the beta model. Header conditions add
+  # specificity, so this route wins over the generic /api/predict route below.
+  - id: api-beta
+    match:
+      path:
+        prefix: /api/predict
+      headers:
+        X-User-Beta: "true"
+    backend:
+      url: ${PROD_URL:http://localhost:8081}
+      timeoutMs: ${BACKEND_TIMEOUT_MS:2000}
+
+  - id: api-predict
+    match:
+      path:
+        prefix: /api/predict
+    backend:
+      url: ${PROD_URL:http://localhost:8081}
+      timeoutMs: ${BACKEND_TIMEOUT_MS:2000}
+
+  # Regex route: demonstrates a pre-compiled regular expression.
+  - id: api-item
+    match:
+      path:
+        regex: "/api/items/[0-9]+"
+    backend:
+      url: ${PROD_URL:http://localhost:8081}
+      timeoutMs: ${BACKEND_TIMEOUT_MS:2000}
+    mirror:
+      enabled: false
+
+  # Query and cookie conditions are matched in addition to the path.
+  - id: api-echo-v2
+    match:
+      path:
+        prefix: /api/echo
+      query:
+        version: v2
+      cookies:
+        session: beta
+    backend:
+      url: ${PROD_URL:http://localhost:8081}
+      timeoutMs: ${BACKEND_TIMEOUT_MS:2000}
+    mirror:
+      enabled: false
+
+  - id: api-echo
+    match:
+      path:
+        prefix: /api/echo
+    backend:
+      url: ${PROD_URL:http://localhost:8081}
+      timeoutMs: ${BACKEND_TIMEOUT_MS:2000}
+    mirror:
+      enabled: false
+
+  # Rate-limit demo: 2 requests/second, burst of 2.
+  - id: api-limited
+    match:
+      path:
+        prefix: /api/limited
+    backend:
+      url: ${PROD_URL:http://localhost:8081}
+      timeoutMs: ${BACKEND_TIMEOUT_MS:2000}
+    mirror:
+      enabled: false
+    rateLimit:
+      rps: ${LIMITED_RPS:2}
+      burst: ${LIMITED_BURST:2}
+
+  - id: healthz
+    match:
+      path:
+        exact: /healthz
+    backend:
+      url: ${PROD_URL:http://localhost:8081}
+      timeoutMs: ${BACKEND_TIMEOUT_MS:2000}
+    mirror:
+      enabled: false

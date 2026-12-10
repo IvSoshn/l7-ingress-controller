@@ -1,12 +1,81 @@
-routes:
-  - id: "api-beta-route"
-    path:
-      prefix: "/api/predict"
-    headers:
-      X-User-Beta: "true"
-    backend: "http://localhost:8081"
+# Development fallback. The running service prefers config/routes.yaml (or ROUTES_FILE).
+defaults:
+  backendTimeoutMs: 2000
+  mirror:
+    enabled: true
+    ratio: 0.1
+    url: http://localhost:8081
+    path: /mirror/predict
+    timeoutMs: 1000
+  rateLimit:
+    rps: 0
+    burst: 0
 
-  - id: "api-route"
-    path:
-      prefix: "/api/predict"
-    backend: "http://localhost:8081"
+routes:
+  - id: api-beta
+    match:
+      path:
+        prefix: /api/predict
+      headers:
+        X-User-Beta: "true"
+    backend:
+      url: http://localhost:8081
+
+  - id: api-predict
+    match:
+      path:
+        prefix: /api/predict
+    backend:
+      url: http://localhost:8081
+
+  - id: api-item
+    match:
+      path:
+        regex: "/api/items/[0-9]+"
+    backend:
+      url: http://localhost:8081
+    mirror:
+      enabled: false
+
+  - id: api-echo-v2
+    match:
+      path:
+        prefix: /api/echo
+      query:
+        version: v2
+      cookies:
+        session: beta
+    backend:
+      url: http://localhost:8081
+    mirror:
+      enabled: false
+
+  - id: api-echo
+    match:
+      path:
+        prefix: /api/echo
+    backend:
+      url: http://localhost:8081
+    mirror:
+      enabled: false
+
+  - id: api-limited
+    match:
+      path:
+        prefix: /api/limited
+    backend:
+      url: http://localhost:8081
+    mirror:
+      enabled: false
+    rateLimit:
+      rps: 2
+      burst: 2
+
+  - id: healthz
+    match:
+      path:
+        exact: /healthz
+    backend:
+      url: http://localhost:8081
+    mirror:
+      enabled: false

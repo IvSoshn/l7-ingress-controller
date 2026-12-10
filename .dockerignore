@@ -1,0 +1,12 @@
+.git
+.gitignore
+.idea
+.vscode
+**/target
+**/*.iml
+**/__pycache__
+**/*.pyc
+images
+docs
+loadtest/results
+*.md

@@ -1,12 +1,26 @@
 server:
-  port: 8081
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
 
 spring:
   application:
     name: stub-service
 
+stub:
+  # Set to e.g. 3000 to demonstrate mirror timeout handling.
+  mirror-delay-ms: ${STUB_MIRROR_DELAY_MS:0}
+
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    ru.vsu.stub: INFO

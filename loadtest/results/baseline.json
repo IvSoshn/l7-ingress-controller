@@ -1,0 +1,149 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "status is 200": {
+                "name": "status is 200",
+                "path": "::status is 200",
+                "id": "6210a8cd14cd70477eba5c5e4cb3fb5f",
+                "passes": 9001,
+                "fails": 0
+            },
+            "body has model_version": {
+                "path": "::body has model_version",
+                "id": "d8849f0e43116cf2988510459baaa88e",
+                "passes": 9001,
+                "fails": 0,
+                "name": "body has model_version"
+            }
+        }
+    },
+    "metrics": {
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0
+        },
+        "data_sent": {
+            "count": 1989221,
+            "rate": 66298.11344560288
+        },
+        "http_reqs": {
+            "count": 9001,
+            "rate": 299.99146355476415
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(99)": 12.365443,
+            "max": 56.364126,
+            "avg": 4.404708453505186,
+            "min": 2.123737,
+            "med": 3.791824,
+            "p(90)": 6.487494,
+            "p(95)": 7.775836
+        },
+        "http_req_connecting": {
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 11.30044,
+            "avg": 0.013080429730029996,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0
+        },
+        "checks": {
+            "passes": 18002,
+            "fails": 0,
+            "value": 1
+        },
+        "iterations": {
+            "count": 9001,
+            "rate": 299.99146355476415
+        },
+        "http_req_blocked": {
+            "avg": 0.02091757326963674,
+            "min": 0.003417,
+            "med": 0.006233,
+            "p(90)": 0.008826,
+            "p(95)": 0.009883,
+            "p(99)": 0.0323,
+            "max": 12.529114
+        },
+        "http_req_sending": {
+            "p(99)": 0.109694,
+            "max": 1.049451,
+            "avg": 0.03991140884346191,
+            "min": 0.011,
+            "med": 0.034393,
+            "p(90)": 0.071795,
+            "p(95)": 0.084697
+        },
+        "http_req_waiting": {
+            "min": 2.047669,
+            "med": 3.649996,
+            "p(90)": 6.335117,
+            "p(95)": 7.585484,
+            "p(99)": 12.032631,
+            "max": 56.24791,
+            "avg": 4.260731093322949
+        },
+        "http_req_receiving": {
+            "p(95)": 0.188701,
+            "p(99)": 0.244033,
+            "max": 0.921857,
+            "avg": 0.10406595133874,
+            "min": 0.017228,
+            "med": 0.089799,
+            "p(90)": 0.163802
+        },
+        "http_req_duration": {
+            "avg": 4.404708453505186,
+            "min": 2.123737,
+            "med": 3.791824,
+            "p(90)": 6.487494,
+            "p(95)": 7.775836,
+            "p(99)": 12.365443,
+            "max": 56.364126,
+            "thresholds": {
+                "p(99)<1000": false
+            }
+        },
+        "iteration_duration": {
+            "med": 4.005484,
+            "p(90)": 6.755011,
+            "p(95)": 8.049001,
+            "p(99)": 12.695584,
+            "max": 59.68528,
+            "avg": 4.6391457136984755,
+            "min": 2.265945
+        },
+        "vus_max": {
+            "value": 30,
+            "min": 30,
+            "max": 30
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 9001,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "data_received": {
+            "count": 1854731,
+            "rate": 61815.739050149015
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 3
+        }
+    }
+}

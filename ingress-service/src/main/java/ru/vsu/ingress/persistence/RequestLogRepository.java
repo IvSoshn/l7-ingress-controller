@@ -8,11 +8,21 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
-public interface RequestLogRepository extends JpaRepository<RequestLog, Long> {
-    long countByMirrored(boolean mirrored);
+public interface RequestLogRepository extends JpaRepository<RequestLog, String> {
 
     @Modifying
     @Transactional
-    @Query("UPDATE RequestLog r SET r.isMatch = :isMatch WHERE r.id = :id")
-    void updateIsMatch(@Param("id") Long id, @Param("isMatch") Boolean isMatch);
+    @Query("""
+            update RequestLog r
+               set r.mirrorStatus = :status,
+                   r.mirrorResponse = :response,
+                   r.matchResult = :match,
+                   r.mirrorError = :error
+             where r.id = :id
+            """)
+    int updateMirrorResult(@Param("id") String id,
+                           @Param("status") Integer status,
+                           @Param("response") String response,
+                           @Param("match") Boolean match,
+                           @Param("error") String error);
 }

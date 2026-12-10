@@ -1,22 +1,110 @@
-version: '3.8'
+name: l7-ingress
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: ingress-postgres
+    container_name: l7-postgres
     environment:
-      POSTGRES_DB: ingress_db
-      POSTGRES_USER: ingress_user
-      POSTGRES_PASSWORD: ingress_pass
+      POSTGRES_DB: ${POSTGRES_DB:-ingress_db}
+      POSTGRES_USER: ${POSTGRES_USER:-ingress_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ingress_user -d ingress_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ingress_user} -d ${POSTGRES_DB:-ingress_db}"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+    restart: unless-stopped
+
+  stub:
+    build:
+      context: .
+      dockerfile: stub-service/Dockerfile
+    container_name: l7-stub
+    environment:
+      SERVER_PORT: 8081
+      STUB_MIRROR_DELAY_MS: ${STUB_MIRROR_DELAY_MS:-0}
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 2 bash -c '</dev/tcp/127.0.0.1/8081'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  ingress:
+    build:
+      context: .
+      dockerfile: ingress-service/Dockerfile
+    container_name: l7-ingress
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ingress_db}
+      DB_USER: ${POSTGRES_USER:-ingress_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      PROD_URL: http://stub:8081
+      MIRROR_URL: http://stub:8081
+      ROUTES_FILE: /app/config/routes.yaml
+      MIRROR_ENABLED: ${MIRROR_ENABLED:-true}
+      MIRROR_RATIO: ${MIRROR_RATIO:-0.1}
+      MIRROR_WORKERS: ${MIRROR_WORKERS:-4}
+      MIRROR_QUEUE_CAPACITY: ${MIRROR_QUEUE_CAPACITY:-1000}
+      MIRROR_TIMEOUT_MS: ${MIRROR_TIMEOUT_MS:-1000}
+      PERSISTENCE_ENABLED: ${PERSISTENCE_ENABLED:-true}
+      LIMITED_RPS: ${LIMITED_RPS:-2}
+      LIMITED_BURST: ${LIMITED_BURST:-2}
+    volumes:
+      - ./config/routes.yaml:/app/config/routes.yaml:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      stub:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 2 bash -c '</dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: l7-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=2h
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      ingress:
+        condition: service_healthy
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: l7-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
 
 volumes:
   pgdata:
+  grafana_data:
