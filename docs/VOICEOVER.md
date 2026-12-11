@@ -1,5 +1,8 @@
 # Voiceover script
 
+Для ручной наложения в CapCut используйте [CAPCUT_VOICEOVER.md](CAPCUT_VOICEOVER.md):
+там таймкоды сцен, текст и порядок действий.
+
 Запишите каждую сцену отдельным WAV-файлом в `dist/demo/audio/scene_XX.wav`,
 затем пересоберите видео без синтеза:
 
