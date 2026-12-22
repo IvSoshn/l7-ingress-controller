@@ -26,7 +26,7 @@
 | Нагрузочные тесты, A/B | ✅ | `loadtest/k6.js`, `run-loadtest.*`, `analyze.py` |
 | Сравнение стратегий маршрутизации | ✅ | `RoutingCostTest` + §4.3 отчёта |
 | Технический отчёт 10–15 страниц | ✅ | `REPORT.md`, `dist/Safe-Deploy-Gateway-Technical-Report.pdf` (13 стр.) |
-| Демо-видео 3–5 минут | ⚠️ сценарий готов, запись не автоматизирована | `docs/DEMO.md` |
+| Демо-видео 3–5 минут | ✅ 4:13, живой голос автора | `dist/Safe-Deploy-Gateway-Demo.mp4`, `docs/DEMO.md` |
 | TLS/HTTP2/WebSocket | ❌ вне scope прототипа | ограничения в `REPORT.md` §12 |
 | Kubernetes CRD | ❌ roadmap | `REPORT.md` §11 |
 

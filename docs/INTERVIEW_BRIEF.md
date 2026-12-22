@@ -193,7 +193,7 @@ i5-12450H 8C/12T, 16 GB, Docker Desktop 29.9.3; k6 в контейнере на 
 - baseline: `docker compose -f docker-compose.yaml -f docker-compose.baseline.yaml up -d ingress`;
 - нагрузка: `RATE=200 DURATION=60s ./loadtest/run-loadtest.sh` (или `.ps1`);
 - отчёт: `REPORT.md`, PDF `dist/Safe-Deploy-Gateway-Technical-Report.pdf` (13 страниц);
-- демо: `dist/Safe-Deploy-Gateway-Demo.mp4` (4:12), silent — `dist/Safe-Deploy-Gateway-Demo-silent.mp4`;
+- демо: `dist/Safe-Deploy-Gateway-Demo.mp4` (4:13, живой голос автора), silent — `dist/Safe-Deploy-Gateway-Demo-silent.mp4`;
 - конфиг маршрутов: `config/routes.yaml`;
 - ключевые классы: `common/.../routing/RouteMatcher.java`, `PrefixTrie.java`,
   `ingress-service/.../proxy/ProxyService.java`, `mirror/MirrorDispatcher.java`,
