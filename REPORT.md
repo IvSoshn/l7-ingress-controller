@@ -330,6 +330,7 @@ python loadtest/analyze.py loadtest/results/baseline-200.json loadtest/results/m
 | p99, мс | 9.23 | 9.09 | −1.45% |
 | max, мс | 470.66 | 332.34 | −29.39% |
 | HTTP failures | 0.00% | 0.00% | 0 |
+| k6 dropped iterations (клиентские) | 35 | 22 | — |
 | Зеркалировано | — | 1 183 (9.88%) | — |
 | Mismatch | — | 1 183 | — |
 | Mirror errors/drops | — | 0 | — |
@@ -360,16 +361,37 @@ ingress, stub, PostgreSQL и k6 на одном 8-ядерном хосте, а 
 прогона (30 с). Практический вывод: при 300 req/s запас прототипа близок к исчерпанию;
 для production нужен отдельный load-generator, прогрев, реплики и тюнинг GC/пулов.
 
-### 9.3 Ресурсы
+![Latency percentiles, throughput and overhead at 300 req/s](images/loadtest-comparison-300.png)
+
+### 9.3 Потери и ошибки (drop rate)
+
+![Drops and errors: 200 vs 300 req/s](images/loadtest-drops.png)
+
+| Сценарий | HTTP failures | Mirror errors/drops | k6 dropped iterations (клиент) |
+|---|---:|---:|---:|
+| 200 req/s, 60 с, baseline | 0.00% | — | 35 |
+| 200 req/s, 60 с, mirror 10% | 0.00% | 0 | 22 |
+| 300 req/s, 30 с, baseline | 0.00% | — | 0 |
+| 300 req/s, 30 с, mirror 10% | 0.00% | 0 | 44 |
+
+**Важно различать:** `k6 dropped iterations` — это клиентские пропуски генератора
+(constant-arrival-rate не успел запустить запланированную итерацию); они не являются
+отказами ingress. Серверные потери зеркала (`ingress_mirror_dropped_total{reason}` по
+`queue_full`/`timeout`/`error`/`mirror_5xx`) в обоих сценариях равны нулю, как и
+`ingress_errors_total`; после прогонов очередь и in-flight равны нулю. Поэтому server-side
+drop rate = 0.00%, а график k6 dropped iterations показывает запас/качество работы самого
+генератора на общем хосте, а не деградацию ingress.
+
+### 9.4 Ресурсы
 
 ![CPU, heap and RPS](images/loadtest-resources.png)
 
 За время mirror-прогона (Prometheus, шаг 5 с): `process_cpu_usage` max ≈ 0.181 ядра,
-heap max ≈ 107 МиБ. Очередь mirror и in-flight после прогона — 0; потерь и ошибок нет.
-Память не растёт бесконечно: bounded-очереди и отсутствие накопления задач подтверждаются
-графиком.
+heap max ≈ 107 МиБ (JVM heap used, не RSS контейнера). Очередь mirror и in-flight после
+прогона — 0; потерь и ошибок нет. Память не растёт бесконечно: bounded-очереди и отсутствие
+накопления задач подтверждаются графиком.
 
-### 9.4 Сравнение стратегий маршрутизации
+### 9.5 Сравнение стратегий маршрутизации
 
 Микробенчмарк из §4.3 показывает, что exact/prefix/regex находятся в одной нише сотен
 наносекунд. Для реального профиля с 100 маршрутами это <1% от p99, поэтому выбор стратегии
@@ -483,14 +505,20 @@ curl -s -X POST http://localhost:8080/api/predict \
 docker run --rm -v "$PWD:/workspace" -w /workspace \
   maven:3.9-eclipse-temurin-21 mvn test
 
-# A/B load test
-RATE=200 DURATION=60s ./loadtest/run-loadtest.sh
+# A/B load test (the 200 req/s / 60 s committed run used SUFFIX=-200)
+SUFFIX=-200 RATE=200 DURATION=60s ./loadtest/run-loadtest.sh
+# default (no SUFFIX) writes baseline.json / mirror.json — the 300 req/s / 30 s run
 python loadtest/analyze.py loadtest/results/baseline-200.json loadtest/results/mirror-200.json
+python loadtest/drop_report.py
 ```
 
-Артефакты: `loadtest/results/*.json`, `loadtest/results/comparison.png`,
-`loadtest/results/resources.png`, `images/architecture.png`, демо-видео
-`dist/Safe-Deploy-Gateway-Demo.mp4` (4:13, живой голос автора).
+Артефакты: сырые сводки k6 — `loadtest/results/*.json`; графики в репозитории —
+`images/loadtest-comparison.png` (200 req/s), `images/loadtest-comparison-300.png`
+(300 req/s), `images/loadtest-drops.png` (drop rate), `images/loadtest-resources.png`
+(CPU/heap/RPS), `images/architecture.png`; демо-видео `dist/Safe-Deploy-Gateway-Demo.mp4`
+(4:13, живой голос автора). Графики пересобираются `loadtest/analyze.py`,
+`loadtest/drop_report.py` и `loadtest/prometheus_report.py`; `loadtest/results/comparison.png`
+и `resources.png` — локальные результаты запуска и в git не входят.
 
 ---
 

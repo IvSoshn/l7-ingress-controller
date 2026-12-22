@@ -9,6 +9,7 @@ mkdir -p loadtest/results
 RATE="${RATE:-200}"
 DURATION="${DURATION:-30s}"
 K6_IMAGE="${K6_IMAGE:-grafana/k6:latest}"
+SUFFIX="${SUFFIX:-}"
 
 wait_healthy() {
   echo "Waiting for ingress health..."
@@ -31,7 +32,7 @@ run_k6() {
     -e DURATION="${DURATION}" \
     -v "${PWD}/loadtest:/scripts" \
     -v "${PWD}/loadtest/results:/results" \
-    "${K6_IMAGE}" run --summary-export "/results/${label}.json" /scripts/k6.js
+    "${K6_IMAGE}" run --summary-export "/results/${label}${SUFFIX}.json" /scripts/k6.js
 }
 
 echo "== Baseline: mirroring disabled =="
@@ -45,5 +46,6 @@ wait_healthy
 run_k6 mirror
 
 echo "== Done =="
-echo "Summaries: loadtest/results/baseline.json, loadtest/results/mirror.json"
-python loadtest/analyze.py loadtest/results/baseline.json loadtest/results/mirror.json || true
+echo "Summaries: loadtest/results/baseline${SUFFIX}.json, loadtest/results/mirror${SUFFIX}.json"
+python loadtest/analyze.py "loadtest/results/baseline${SUFFIX}.json" "loadtest/results/mirror${SUFFIX}.json" || true
+python loadtest/drop_report.py || true

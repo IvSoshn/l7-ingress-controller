@@ -6,6 +6,7 @@ New-Item -ItemType Directory -Force -Path "loadtest\results" | Out-Null
 $Rate = if ($env:RATE) { $env:RATE } else { "200" }
 $Duration = if ($env:DURATION) { $env:DURATION } else { "30s" }
 $K6Image = if ($env:K6_IMAGE) { $env:K6_IMAGE } else { "grafana/k6:latest" }
+$Suffix = if ($env:SUFFIX) { $env:SUFFIX } else { "" }
 
 function Wait-Ingress {
     Write-Host "Waiting for ingress health..."
@@ -28,7 +29,7 @@ function Run-K6([string]$Label) {
         -e "DURATION=$Duration" `
         -v "${PWD}\loadtest:/scripts" `
         -v "${PWD}\loadtest\results:/results" `
-        $K6Image run --summary-export "/results/$Label.json" /scripts/k6.js
+        $K6Image run --summary-export "/results/$Label$Suffix.json" /scripts/k6.js
 }
 
 Write-Host "== Baseline: mirroring disabled =="
@@ -42,5 +43,6 @@ Wait-Ingress
 Run-K6 "mirror"
 
 Write-Host "== Done =="
-Write-Host "Summaries: loadtest/results/baseline.json, loadtest/results/mirror.json"
-python loadtest/analyze.py loadtest/results/baseline.json loadtest/results/mirror.json
+Write-Host "Summaries: loadtest/results/baseline$Suffix.json, loadtest/results/mirror$Suffix.json"
+python loadtest/analyze.py "loadtest/results/baseline$Suffix.json" "loadtest/results/mirror$Suffix.json"
+python loadtest/drop_report.py

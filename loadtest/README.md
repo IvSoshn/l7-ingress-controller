@@ -20,15 +20,20 @@ The scripts in this directory are reproducible A/B experiments, not a single dem
 ## Run
 
 ```bash
-# Linux/macOS
-RATE=200 DURATION=30s ./loadtest/run-loadtest.sh
+# Linux/macOS: the committed 200 req/s / 60 s run
+SUFFIX=-200 RATE=200 DURATION=60s ./loadtest/run-loadtest.sh
 
 # Windows
-$env:RATE=200; $env:DURATION="30s"; .\loadtest\run-loadtest.ps1
+$env:SUFFIX="-200"; $env:RATE=200; $env:DURATION="60s"; .\loadtest\run-loadtest.ps1
+
+# 300 req/s / 30 s run (no SUFFIX → baseline.json / mirror.json)
+RATE=300 DURATION=30s ./loadtest/run-loadtest.sh
 ```
 
-Results are written to `loadtest/results/baseline.json`, `loadtest/results/mirror.json` and
-`loadtest/results/comparison.png`.
+Summaries are written to `loadtest/results/baseline${SUFFIX}.json` and
+`loadtest/results/mirror${SUFFIX}.json`; `analyze.py` renders `comparison.png`, and
+`drop_report.py` renders the server/client drop chart from all four committed summaries.
+`loadtest/results/*.png` are local artifacts; the tracked report charts are in `images/`.
 
 ## Locust alternative
 
